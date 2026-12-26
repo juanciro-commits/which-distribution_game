@@ -2,6 +2,8 @@
 
 A quiz game for learning to recognize which probability distribution fits a real situation. You read a short story, see what X is, and choose the distribution. There is nothing to calculate.
 
+**[Play it online](https://juanciro-commits.github.io/which-distribution/)**
+
 ## How to play
 
 1. Choose **Easy** or **Hard**.
@@ -29,11 +31,20 @@ Download `index.html` and open it in a browser. There is nothing to install. The
 
 ## Put it online with GitHub Pages
 
-1. Create a repository and upload `index.html` and `README.md` to its top level. On a free GitHub account the repository must be public.
-2. Go to **Settings**, then **Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Choose your branch (usually `main`) and the `/(root)` folder, then click **Save**.
-5. After a few minutes the game is at `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`.
+The game is one HTML file, so GitHub can host it for free.
+
+1. On GitHub, click **+** at the top right, then **New repository**. Name it `which-distribution`, set it to **Public**, and create it. On a free account, Pages only works with public repositories.
+2. On the new repository's page, choose to upload files. Add `index.html` and `README.md`, then click **Commit changes**. Keep the name `index.html` and don't put it inside a folder.
+3. Go to **Settings**, then **Pages** in the sidebar.
+4. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+5. Choose the `main` branch and the `/(root)` folder, then click **Save**.
+6. Wait a few minutes and open https://juanciro-commits.github.io/which-distribution/
+
+If you see a 404 page, wait a little longer and check that `index.html` is at the top level of the repository.
+
+To update the game later, upload the new `index.html` to the same place. The site updates by itself after a few minutes.
+
+If you use another repository name or account, the address is `https://USERNAME.github.io/REPOSITORY/`. Change the link at the top of this file too.
 
 ## Change or add questions
 
