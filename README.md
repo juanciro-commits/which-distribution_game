@@ -2,7 +2,7 @@
 
 A quiz game for learning to recognize which probability distribution fits a real situation. You read a short story, see what X is, and choose the distribution. There is nothing to calculate.
 
-**[Play it online](https://juanciro-commits.github.io/which-distribution/)**
+**[Play it online](https://juanciro-commits.github.io/which-distribution_game/)**
 
 ## How to play
 
