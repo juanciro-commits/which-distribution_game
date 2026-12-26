@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which distribution?</title>
+<meta name="description" content="A quiz game about recognizing which probability distribution fits a real situation. 100 questions, 10 per game, easy and hard levels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffcb2e,#231442);--ink:light-dark(#1f1138,#fff3d1);--soft:light-dark(#4b3a63,#cfc0e6);
+--card:light-dark(#fffdf6,#33215a);--line:light-dark(#d9cdb8,#5a4588);--board:light-dark(#3a1d78,#160a2e);
+--ball:#ff5a3c;--peg:#ffcb2e;--btn:light-dark(#3a1d78,#ffcb2e);--btnt:light-dark(#fff,#231442);
+--pick:light-dark(#efe6ff,#4b3380);--ok:light-dark(#0a6b45,#6fe0ac);--no:light-dark(#b3201a,#ff9d8c);--shape:light-dark(#6a3fc4,#c3a6ff)}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-weight:800;font-size:clamp(36px,6vw,60px);line-height:1.03;text-wrap:balance}
+h1:focus,h2:focus{outline:none}
+h2{font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none}
+:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.narrow{max-width:800px}
+.main{background:var(--btn);color:var(--btnt);font-weight:700;border-radius:12px;padding:12px 24px}
+.main:disabled{opacity:.4;cursor:not-allowed}
+.link{text-decoration:underline;text-underline-offset:4px;padding:8px 4px;font-weight:500}
+
+#start{display:grid;grid-template-columns:1fr minmax(0,44%);min-height:100vh;min-height:100dvh}
+#start .left{padding:clamp(24px,5vw,72px) clamp(16px,4vw,64px) clamp(24px,5vw,72px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center;gap:22px;align-items:start}
+#start .right{background:var(--board);position:relative;min-height:300px}
+#galton{position:absolute;inset:0;width:100%;height:100%}
+.levels{display:grid;gap:12px;width:100%;max-width:520px}
+.level{background:var(--card);border-radius:16px;padding:16px 20px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.level:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.level:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.level b{font-size:24px;font-weight:800}.level span{grid-column:1;color:var(--soft);font-size:16px;line-height:1.4}
+.level i{grid-column:2;grid-row:1/3;font-style:normal;font-size:15px;text-align:right;color:var(--soft)}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}
+.pegs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:24px}
+.pegs span{height:10px;border-radius:5px;background:var(--card)}.pegs .done{background:var(--board)}.pegs .now{background:var(--ball)}
+@media(prefers-color-scheme:dark){.pegs .done{background:var(--shape)}}
+.card{background:var(--card);border-radius:20px;padding:clamp(20px,4vw,36px)}
+.story{font-size:clamp(20px,2.8vw,25px);line-height:1.38;font-weight:500;text-wrap:pretty}
+.x{margin-top:16px;padding-top:16px;border-top:2px dashed var(--line)}
+fieldset{border:0;padding:0;margin:22px 0 0}legend{padding:0;font-weight:700;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:58px}
+.opt:hover{border-color:var(--shape)}
+.opt:has(:checked){background:var(--pick);border-color:var(--shape)}
+.opt:has(:focus-visible){outline:3px solid var(--ball);outline-offset:2px}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt kbd{font:700 15px Rubik,sans-serif;width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink)}
+.opt div{flex:1}.opt b{display:block;font-weight:700;line-height:1.25}.opt small{font-size:14px;color:var(--soft);line-height:1.3;display:block}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:12px}
+svg.shape{width:76px;height:36px;flex:none;fill:var(--shape)}
+
+.score{display:grid;grid-template-columns:auto 1fr;gap:8px 28px;align-items:center;margin-bottom:24px}
+.num{font-weight:800;font-size:clamp(84px,16vw,150px);line-height:.85;letter-spacing:-.04em}
+.num small{font-size:.35em;letter-spacing:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 36px}
+.res{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:14px}
+.res>li{background:var(--card);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.tag{font-weight:700;margin-bottom:6px}.good{color:var(--ok)}.bad{color:var(--no)}
+.res .story{font-size:18px}.res .x{margin-top:8px;padding-top:0;border:0;color:var(--soft)}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin-top:16px;padding-top:16px;border-top:2px dashed var(--line)}
+.ans.one{grid-template-columns:1fr}
+.ans h3{font-size:19px;font-weight:700;line-height:1.3;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px}
+.ans h3 span{font-weight:400;font-size:15px;color:var(--soft);display:block}
+.ans p{font-size:16px;margin-top:4px}
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.guide div{background:var(--card);border-radius:16px;padding:18px}
+.guide h3{font-weight:700;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.guide p{font-size:16px;margin-top:6px}.guide .soft{font-size:15px}
+.soft{color:var(--soft)}
+#guide h2{margin-top:36px}
+@media(max-width:760px){#start{grid-template-columns:1fr;grid-template-rows:auto minmax(300px,1fr)}#start .left{padding:28px 16px}}
+@media(max-width:560px){.opts,.ans{grid-template-columns:1fr}.score{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+  <div class="left">
+    <h1 tabindex="-1">Which distribution is it?</h1>
+    <p>Read a short story and decide which distribution fits. You get 10 questions, and at the end you see every answer explained.</p>
+    <div class="levels">
+      <button class="level" id="go-easy"><b>Easy</b><span>8 distributions, 4 options, with shape hints</span><i id="best-easy"></i></button>
+      <button class="level" id="go-hard"><b>Hard</b><span>19 distributions, 5 close options, no hints</span><i id="best-hard"></i></button>
+    </div>
+    <button class="link" id="to-guide">Study the distributions first</button>
+  </div>
+  <div class="right"><canvas id="galton" role="img" aria-label="Balls fall through rows of pegs and pile up in the shape of a bell"></canvas></div>
+</section>
+
+<section id="play" class="wrap narrow" hidden>
+  <div class="bar"><h1 id="count" tabindex="-1" style="font-size:22px"></h1><button class="link" id="quit">Quit</button></div>
+  <div class="pegs" id="pegs" aria-hidden="true"></div>
+  <div class="card">
+    <p class="story" id="story"></p>
+    <p class="x" id="x"></p>
+    <fieldset><legend>Which distribution fits X best? If two fit, choose the more specific one.</legend><div class="opts" id="opts"></div></fieldset>
+  </div>
+  <div class="foot"><button class="link" id="back">Back</button><button class="main" id="next">Next</button></div>
+</section>
+
+<section id="end" class="wrap narrow" hidden>
+  <div class="score"><div class="num" id="num"></div><div><h1 id="verdict" tabindex="-1" style="font-size:clamp(28px,4.5vw,40px)"></h1><p id="mix" style="margin-top:8px"></p></div></div>
+  <div class="acts"><button class="main" id="again"></button><button class="link" id="other"></button><button class="link" id="end-guide">Study the distributions</button></div>
+  <h2>Your 10 questions</h2>
+  <ol class="res" id="res"></ol>
+</section>
+
+<section id="guide" class="wrap" hidden>
+  <button class="link" id="guide-back">Back</button>
+  <h1 tabindex="-1">The 19 distributions</h1>
+  <p style="max-width:62ch;margin-top:12px">Start with one question: are you counting something, or measuring something? Then look for what is fixed and what is random. If two distributions fit, choose the more specific one. For example, one yes-or-no try is a Bernoulli, even though it is also a Binomial with n = 1.</p>
+  <h2>If X is a count</h2><div class="guide" id="g-count"></div>
+  <h2>If X is a measurement</h2><div class="guide" id="g-measure"></div>
+</section>
+</main>
+<script>
+{
+/* QUESTION POOL: 100 questions, 50 per level.
+   s = the story, x = what X is, a = correct distribution, d = wrong options, w = why it fits.
+   The short codes (ber, bin, poi...) are the keys of DISTS below. */
+const EASY = [
+{a:"ber",d:["bin","poi","nor"],s:"One customer opens your store's website. Either they buy something or they leave without buying.",x:"1 if this customer buys, 0 if they don't",w:"There is one single try with two possible results, yes or no. Nothing is being counted over many customers."},
+{a:"ber",d:["bin","geo","exp"],s:"A bank looks at one loan. By the end of the year the borrower has either defaulted or not.",x:"1 if this loan defaults, 0 if it doesn't",w:"It is one loan with a yes-or-no outcome. If the bank counted defaults among 50 loans, it would become a Binomial."},
+{a:"ber",d:["poi","uni","nor"],s:"A worker takes one light bulb from the line and switches it on. It works or it doesn't.",x:"1 if the bulb works, 0 if it doesn't",w:"X can only be 0 or 1, and there is just one test. That is exactly what a Bernoulli describes."},
+{a:"ber",d:["geo","bin","exp"],s:"A soccer player takes one penalty kick.",x:"1 if it is a goal, 0 if it isn't",w:"One kick, two outcomes. Counting goals in 10 kicks would be Binomial, and counting kicks until the first goal would be Geometric."},
+{a:"ber",d:["poi","geo","nor"],s:"One new email lands in your inbox. The filter wants to know if it is spam.",x:"1 if this email is spam, 0 if it isn't",w:"You are asking a yes-or-no question about one email. You are not counting how many emails arrive."},
+
+{a:"bin",d:["poi","geo","uni"],s:"You flip a fair coin 20 times.",x:"the number of heads in the 20 flips",w:"The number of tries is fixed at 20, each flip has the same chance, and you count the successes."},
+{a:"bin",d:["geo","ber","uni"],s:"A basketball player makes each free throw with an 80% chance, independently of the others. She takes 12 free throws.",x:"the number of free throws she makes",w:"The number of shots is fixed in advance (12) and you count how many go in."},
+{a:"bin",d:["geo","ber","exp"],s:"A poll calls 200 voters chosen at random from a country with millions of people. Each one says yes or no to a new law.",x:"the number of people who say yes",w:"There are 200 yes-or-no answers with the same chance of yes, and you count the yeses. The country is so large that calling one person doesn't change the chances for the next."},
+{a:"bin",d:["dun","geo","poi"],s:"An exam has 30 multiple choice questions with 4 options each. A student who didn't study guesses every answer.",x:"the number of correct answers",w:"There are 30 fixed tries, each with a 1 in 4 chance, and you count the correct ones. X cannot go above 30."},
+{a:"bin",d:["exp","geo","ber"],s:"You send a newsletter to 50 people. Each person opens it with a 30% chance, independently.",x:"the number of people who open it",w:"The number of people is fixed at 50 and each one opens it or not. You count the opens."},
+{a:"bin",d:["geo","ber","uni"],s:"A machine fills bottles, and each bottle has a 5% chance of being underfilled, independently. You check a box of 24.",x:"the number of underfilled bottles in the box",w:"There are 24 bottles, each one is underfilled or not with the same chance, and you count the bad ones."},
+{a:"bin",d:["dun","geo","ber"],s:"You roll a fair die 10 times.",x:"the number of sixes you get",w:"Each roll is a six or not a six, there are 10 rolls, and you count the sixes. The number on one roll would be Discrete Uniform, but that isn't what X is."},
+{a:"bin",d:["poi","geo","exp"],s:"A hotel has 80 bookings for tonight. Each guest shows up with a 90% chance, independently.",x:"the number of guests who show up",w:"It is a count with a fixed ceiling: at most 80 guests can show up. A Poisson has no ceiling."},
+
+{a:"geo",d:["bin","poi","ber"],s:"You flip a fair coin again and again, and you stop as soon as you see heads.",x:"the number of flips you need",w:"The number of tries is not fixed. You keep going until the first success and count how many tries it took."},
+{a:"geo",d:["bin","exp","poi"],s:"A salesperson calls clients one by one. Each call ends in a sale with a 10% chance. They stop after the first sale.",x:"the number of calls made",w:"You count tries until the first success. Exponential also describes waiting, but it measures time, not a number of calls."},
+{a:"geo",d:["dun","bin","ber"],s:"In a board game you can't leave the start until you roll a six.",x:"the number of rolls you need to leave the start",w:"You repeat the same try, with a 1 in 6 chance each time, until it works for the first time."},
+{a:"geo",d:["bin","poi","nor"],s:"You apply to jobs one at a time. Each application has the same chance of an offer, independently, and you stop at the first offer.",x:"the number of applications you send",w:"The key words are \"stop at the first offer\". You count the tries up to and including the first success."},
+{a:"geo",d:["bin","exp","ber"],s:"An inspector tests parts from a long production line one at a time, until they find the first defective one.",x:"the number of parts tested",w:"Nobody decided in advance how many parts to test. The first defective part ends the process."},
+{a:"geo",d:["bin","uni","poi"],s:"A player keeps shooting free throws until the first miss. Each shot has the same chance of missing.",x:"the total number of shots taken",w:"\"Success\" here just means the event you wait for, which is the first miss. You count shots until it happens."},
+
+{a:"poi",d:["exp","bin","uni"],s:"A coffee shop gets 15 customers per hour on average, and they arrive at random.",x:"the number of customers who arrive in the next hour",w:"You count events in a fixed window of time and you know only the average rate. If X were the minutes until the next customer, it would be Exponential."},
+{a:"poi",d:["bin","exp","geo"],s:"You get about 40 emails per day. They arrive independently, at a steady average rate.",x:"the number of emails you get tomorrow",w:"It is a count of events in a fixed period. There is no fixed number of tries, so it is not a Binomial."},
+{a:"poi",d:["geo","nor","uni"],s:"A book has 2 typos per page on average, scattered at random.",x:"the number of typos on one page",w:"You count events in a fixed space, one page. The window doesn't have to be time."},
+{a:"poi",d:["exp","bin","geo"],s:"A call center receives 8 calls per hour on average, at random moments.",x:"the number of calls between 2:00 and 3:00 p.m.",w:"You fix the hour and count the calls. \"How many in this window\" is Poisson, and \"how long until the next one\" is Exponential."},
+{a:"poi",d:["exp","geo","bin"],s:"An intersection has 3 accidents per month on average. Each accident happens independently of the others.",x:"the number of accidents next month",w:"You count random events in a fixed month, knowing the average. There is no list of tries that each succeed or fail."},
+{a:"poi",d:["bin","nor","exp"],s:"You ask one random student how many siblings they have. The answer is 0, 1, 2, 3... Most answers are small and no maximum is set in advance.",x:"the student's number of siblings",w:"X is a whole number starting at 0, with small values most likely and no fixed ceiling. It is a modeling choice and not a law of nature, but among these options only the Poisson allows those values."},
+{a:"poi",d:["bin","geo","uni"],s:"A soccer league has 2.7 goals per match on average.",x:"the number of goals in one match",w:"You count events during a fixed time, one match, with a known average. X can be 0, and there is no fixed maximum."},
+{a:"poi",d:["exp","uni","bin"],s:"A road has 4 potholes per kilometer on average, spread at random.",x:"the number of potholes in the next kilometer",w:"You count events along a fixed distance. The distance until the next pothole would be Exponential."},
+
+{a:"uni",d:["exp","nor","poi"],s:"A bus leaves exactly every 10 minutes. You reach the stop at a completely random moment, without looking at the schedule.",x:"the minutes you wait",w:"The wait can be anything from 0 to 10 and no value is more likely than another. Exponential would need buses that come at random, with no maximum wait."},
+{a:"uni",d:["nor","ber","dun"],s:"A computer generates a random decimal number between 0 and 1. No part of the interval is favored.",x:"the number generated",w:"Every value between 0 and 1 is equally likely, and decimals are allowed. Discrete Uniform is only for a list of separate values."},
+{a:"uni",d:["nor","dun","exp"],s:"You spin an arrow on a round board. It can stop at any angle, with no preference.",x:"the angle where it stops, from 0 to 360 degrees",w:"The angle is a continuous measurement with a minimum and a maximum, and all angles are equally likely."},
+{a:"uni",d:["nor","exp","bin"],s:"A 1-meter stick breaks at a completely random point.",x:"the distance from the left end to the break",w:"The break can be anywhere from 0 to 1 meter and no spot is favored. A Normal would favor the middle."},
+{a:"uni",d:["exp","nor","poi"],s:"A delivery company says your package will come between 1:00 and 3:00 p.m. Every moment in that window is equally likely.",x:"the arrival time",w:"There is a clear start, a clear end, and equal chances in between."},
+{a:"uni",d:["nor","exp","dun"],s:"You round a length to the nearest centimeter. The rounding error can be any value from -0.5 to 0.5 cm, all equally likely.",x:"the rounding error",w:"The error is spread evenly over a fixed interval. A Normal error would pile up near zero, and here it doesn't."},
+
+{a:"dun",d:["uni","bin","geo"],s:"You roll one fair die, once.",x:"the number on the die",w:"There are six separate values, all equally likely. It is not the continuous Uniform because you can't roll a 2.7."},
+{a:"dun",d:["uni","poi","bin"],s:"A raffle has tickets numbered 1 to 500. One ticket is drawn at random.",x:"the number on the winning ticket",w:"There is a finite list of whole numbers and each one has the same chance, 1 in 500."},
+{a:"dun",d:["geo","uni","poi"],s:"Your playlist has 40 songs, in positions 1 to 40. Shuffle picks one, and every song has the same chance.",x:"the position of the song it picks",w:"X is one of 40 separate values with equal chances. Nothing is being counted or waited for."},
+
+{a:"nor",d:["uni","exp","poi"],s:"You measure the height of adult women in a big city. Most are near the average, and very short or very tall women are equally rare.",x:"the height of one woman chosen at random",w:"It is a measurement that piles up around the average and falls off evenly on both sides, which is the bell shape."},
+{a:"nor",d:["exp","uni","poi"],s:"A machine fills bottles with 500 ml. Many tiny independent errors push the amount slightly up or slightly down.",x:"the amount of liquid in one bottle",w:"When many small independent effects add up, the result looks like a bell around the center."},
+{a:"nor",d:["uni","exp","geo"],s:"Scores on a national test are centered at 500. The histogram is symmetric and bell shaped.",x:"the score of one random student",w:"Symmetric and bell shaped around a center is the description of a Normal."},
+{a:"nor",d:["exp","poi","uni"],s:"You take a random sample of 100 customers and compute their average spending. Then you imagine repeating this many times.",x:"the average spending in the sample",w:"This is the Central Limit Theorem. The average of many independent values is approximately Normal, even if one customer's spending is not."},
+{a:"nor",d:["uni","exp","ber"],s:"A lab weighs the same object many times. Small errors are common, big errors are rare, and errors go up as often as down.",x:"the measurement error in one weighing",w:"The errors are symmetric around zero and small ones are the most common. A Uniform would make big and small errors equally likely."},
+{a:"nor",d:["exp","uni","geo"],s:"The weights of full-term babies cluster around 3.4 kg and spread about equally on both sides.",x:"the weight of one full-term baby",w:"It is a continuous measurement clustered around the middle and roughly symmetric."},
+{a:"nor",d:["exp","uni","poi"],s:"Your drive to work passes many traffic lights, and each one adds a small random delay. The total is usually near 35 minutes, and is above or below by similar amounts.",x:"the total time of one drive",w:"The total is a sum of many small independent delays, so it takes a bell shape around 35. It is a time, but you are not waiting for a random event."},
+
+{a:"exp",d:["poi","uni","geo"],s:"A coffee shop gets 15 customers per hour on average, and they arrive at random.",x:"the minutes until the next customer arrives",w:"You measure the waiting time until the next random event. If X were the number of customers in an hour, it would be Poisson."},
+{a:"exp",d:["poi","nor","geo"],s:"Calls reach a call center at random, at a constant average rate.",x:"the time between one call and the next",w:"The gap between events that arrive at random at a constant rate is Exponential. Short gaps are common and long gaps are rare."},
+{a:"exp",d:["nor","geo","uni"],s:"An electronic part doesn't age. An old one that still works is as good as a new one, and failures happen at a constant rate.",x:"the hours until the part fails",w:"It is a waiting time where the past doesn't matter. The Exponential is the only continuous distribution with this \"no memory\" property."},
+{a:"exp",d:["poi","bin","uni"],s:"A website gets 3 visits per minute on average, at random moments.",x:"the seconds until the next visit",w:"X is a time, so it can take any positive value. It is not a count of visits, which would be Poisson."},
+{a:"exp",d:["poi","geo","nor"],s:"In a simple model, earthquakes hit a region at random, on average once every 2 years.",x:"the time until the next earthquake",w:"You wait for the next random event and measure how long it takes. Geometric would count tries, and here there are no separate tries."},
+{a:"exp",d:["poi","uni","nor"],s:"A radioactive atom can decay at any moment, with a chance that never changes as time passes.",x:"the time until it decays",w:"A constant chance at every moment gives an Exponential waiting time."},
+{a:"exp",d:["poi","uni","nor"],s:"A road has 4 potholes per kilometer on average, spread at random.",x:"the distance you drive until the next pothole",w:"You measure how far it is to the next random event. The \"wait\" can be a distance and doesn't have to be time."}
+];
+
+const HARD = [
+{a:"nb",d:["geo","bin","poi","hyp"],s:"A company drills wells one after another. Each one finds oil with a 20% chance, independently. The budget rule says to stop at the third success.",x:"the number of wells drilled",w:"You count tries until success number 3. Until the first success it would be Geometric, and with a fixed number of wells it would be Binomial."},
+{a:"nb",d:["bin","geo","gam","poi"],s:"A founder pitches to investors one by one and needs 5 of them to say yes. Each one says yes with the same chance, independently.",x:"the number of investors they talk to",w:"The number of successes is fixed at 5 and the number of tries is random. In a Binomial it is the other way around. Gamma is similar, but it measures time and not a number of tries."},
+{a:"nb",d:["bin","hyp","geo","gam"],s:"A medical study needs 30 eligible patients. People from a very large population are checked one at a time, and each is eligible with a 15% chance.",x:"the number of people checked to fill the study",w:"You keep trying until you collect 30 successes, so the number of tries is the random part."},
+{a:"nb",d:["poi","bin","dun","gam"],s:"You record how many times each person visits the doctor in a year. The average is 4, but the variance is 15. There is no fixed maximum.",x:"the number of visits of one person",w:"It is a count, but the variance is much larger than the mean. A Poisson forces them to be equal, and the Negative Binomial allows the extra spread."},
+{a:"nb",d:["poi","gam","exp","bin"],s:"Each driver's claims follow a Poisson with that driver's own rate. Some drivers are riskier than others, and the rates vary between drivers like a Gamma.",x:"the number of claims of a driver chosen at random",w:"Mixing Poissons whose rates follow a Gamma gives exactly a Negative Binomial. The Gamma describes the rate, but X is a count of claims."},
+
+{a:"hyp",d:["bin","poi","nb","mult"],s:"A box has 20 laptops and 4 of them are broken. You take 5 out of the box, all at once.",x:"the number of broken laptops you took",w:"You draw without putting back from a small group, so each laptop you take changes the chances for the next. A Binomial needs the chance to stay the same."},
+{a:"hyp",d:["bin","mult","geo","dun"],s:"You are dealt 5 cards from a normal deck of 52.",x:"the number of hearts in your hand",w:"Cards are not returned to the deck, so the chance of a heart changes after every card. That dependence is what separates it from a Binomial."},
+{a:"hyp",d:["bin","mult","ber","nb"],s:"A department has 9 economists and 6 lawyers. Four different people are picked at random for a committee.",x:"the number of lawyers on the committee",w:"The same person can't be picked twice, so you are drawing without replacement from a small group with two types."},
+{a:"hyp",d:["bin","poi","geo","nb"],s:"A folder has 60 invoices and 8 have mistakes. An auditor pulls 15 different invoices at random.",x:"the number of invoices with mistakes in the sample",w:"The words \"15 different invoices\" mean no replacement, and 15 is a big part of 60. The chances change as invoices are pulled."},
+{a:"hyp",d:["bin","poi","nb","bet"],s:"A lake has 500 fish and 100 of them carry a tag. A net catches 50 fish at the same time.",x:"the number of tagged fish in the net",w:"You sample 50 from a finite group of 500 with none returned. The total, the tagged ones and the sample size are all known."},
+{a:"hyp",d:["bin","dun","mult","poi"],s:"In a lottery you choose 6 numbers from 49. Then 6 winning numbers are drawn, and no number can repeat.",x:"how many of your numbers are winners",w:"The 49 numbers split into yours and not yours, and 6 are drawn without replacement. You count how many are yours."},
+
+{a:"gam",d:["exp","poi","nb","wei"],s:"Customers enter a shop at random, at a constant average rate.",x:"the time until the 10th customer enters",w:"The wait until the first customer is Exponential. The wait until the 10th adds ten of those waits together, and that sum is a Gamma."},
+{a:"gam",d:["exp","wei","poi","nb"],s:"A machine uses one battery and has 3 spares. Each battery's life is Exponential with the same mean, and a new one goes in when the old one dies.",x:"the total time until all 4 batteries are dead",w:"You add 4 independent Exponential times with the same mean. That total is a Gamma with shape 4."},
+{a:"gam",d:["poi","exp","nb","uni"],s:"A food truck starts cooking only once 6 orders have come in. Orders arrive at random, at a steady rate.",x:"the minutes until it starts cooking",w:"You wait for the 6th event, not the first. X is a time, so Poisson and Negative Binomial, which count things, don't fit."},
+{a:"gam",d:["bet","nor","poi","uni"],s:"You know a shop's arrivals are Poisson, but you don't know the average rate. You want a distribution for that rate which allows any positive number and stays in the same family after you see data.",x:"your belief about the unknown rate",w:"A rate can be any positive number, not only a value from 0 to 1, so Beta doesn't fit. The Gamma is the conjugate prior of the Poisson, which means the updated belief is a Gamma too."},
+{a:"gam",d:["exp","poi","nb","wei"],s:"There is one cashier and you are behind 4 people, the first of whom is just starting. Each person's service time is Exponential with a mean of 4 minutes.",x:"the minutes until the cashier is free for you",w:"Your wait is the sum of 4 independent Exponential service times. One of them alone would be Exponential, and the sum is a Gamma."},
+
+{a:"bet",d:["bin","ber","nor","uni"],s:"You launch a new ad and don't know its click rate. From experience, you believe it is probably near 5% and almost surely below 15%.",x:"your belief about the unknown click rate",w:"X is itself a probability, so it must stay between 0 and 1. A Beta lives there and can be concentrated near 5%. A Uniform would treat all rates as equally believable."},
+{a:"bet",d:["bin","uni","ber","t"],s:"You know nothing about a coin's chance of heads, so you treat all values from 0 to 1 as equally likely. Then you flip it 10 times and see 7 heads.",x:"your updated belief about the chance of heads",w:"The belief starts flat, and the data makes it pile up near 0.7. That updated belief is a Beta(8, 4). The number of heads is Binomial, but X is the chance and not the count."},
+{a:"bet",d:["nor","uni","log","bin"],s:"You look at the share of income that households spend on food. It is always between 0 and 1, usually near 0.3, and rarely near the ends.",x:"the food share of one household",w:"It is a continuous share locked between 0 and 1, with some values more likely than others. Normal and Lognormal can go above 1."},
+{a:"bet",d:["uni","nor","exp","dun"],s:"A computer draws 5 independent decimals, each equally likely to be anywhere from 0 to 1. You keep only the largest.",x:"the largest of the 5 numbers",w:"Each number alone is Uniform, but the largest of five tends to be close to 1. Ordered values of Uniform draws follow a Beta, here Beta(5, 1)."},
+{a:"bet",d:["uni","ber","nor","gam"],s:"You record what fraction of an online course each student finishes. Most finish almost nothing or almost everything, and a few stop in the middle.",x:"the fraction finished by one student",w:"The values lie between 0 and 1 and the histogram has a U shape. A Beta can take that shape. Bernoulli allows only exactly 0 or exactly 1."},
+
+{a:"log",d:["nor","exp","gam","uni"],s:"A stock starts at $100. Every day its price is multiplied by a random factor near 1, independently, for a year.",x:"the price after one year",w:"Many small effects are multiplied, not added. The log turns the product into a sum, the sum is close to Normal, so the price is Lognormal."},
+{a:"log",d:["nor","par","gam","exp"],s:"Household incomes in a town have a long right tail. When you plot the logarithm of income, the histogram is a clean bell.",x:"the income of one household",w:"If the log of X is Normal, then X is Lognormal, by definition. The skewed picture alone would not settle it, but the bell in logs does."},
+{a:"log",d:["nor","poi","exp","gam"],s:"The area of a mold patch grows by a random percentage each hour, independently, for 100 hours.",x:"the area after 100 hours",w:"Growing by a percentage means multiplying. A product of many independent positive factors is approximately Lognormal."},
+{a:"log",d:["nor","gam","uni","chi"],s:"A project's final cost is the first estimate times many independent factors: one for materials, one for labor, one for delays, and so on.",x:"the final cost",w:"The effects multiply. If they were added you would think of a Normal, and since they are multiplied you think of a Lognormal."},
+{a:"log",d:["nor","t","gam","exp"],s:"In a regression you model the logarithm of wage as a line in years of education, plus a Normal error.",x:"the wage itself (not its log) for a given education",w:"The log of the wage is Normal around the line. Undoing the log with the exponential makes the wage Lognormal."},
+
+{a:"wei",d:["exp","uni","poi","geo"],s:"A bearing wears out with use. The older it gets, the higher its risk of failing in the next hour.",x:"the hours until it fails",w:"The risk grows with age, so the Exponential, which needs a constant risk, doesn't fit. A Weibull with shape above 1 describes wear."},
+{a:"wei",d:["exp","nor","geo","uni"],s:"New hard drives fail most in their first weeks because of factory defects. The ones that survive become more and more reliable.",x:"the time until a drive fails",w:"The risk falls with age. A Weibull with shape below 1 describes these early failures. The Exponential would keep the risk constant."},
+{a:"wei",d:["nor","uni","bin","bet"],s:"A long chain breaks when its weakest link breaks. The strength of the chain is the smallest strength among a great many similar links.",x:"the force needed to break the chain",w:"X is the minimum of many positive values, and the Weibull is the classic model for \"weakest link\" problems. The Normal comes from adding many values, not from taking the smallest."},
+
+{a:"chi",d:["nor","t","F","exp"],s:"You take 5 independent standard Normal variables, square each one, and add the squares.",x:"the resulting sum",w:"This is the definition of a Chi-square with 5 degrees of freedom. Squares can't be negative, so the Normal and the t are out."},
+{a:"chi",d:["t","F","nor","bet"],s:"You have 15 values from a Normal population and want to test if its variance equals 4. You compute 14 times the sample variance, divided by 4.",x:"this test statistic, if the variance really is 4",w:"One sample variance, scaled by the true variance, is a sum of squares and follows a Chi-square with 14 degrees of freedom. An F would compare two sample variances."},
+{a:"chi",d:["mult","F","t","nor"],s:"You roll a die 600 times to test if it is fair. For each face you take (observed - expected)\u00b2 / expected, and then add the six results.",x:"this test statistic, if the die is fair",w:"This is Pearson's goodness-of-fit statistic, which is approximately Chi-square. The six counts are Multinomial, but X is one number built from them."},
+{a:"chi",d:["F","t","nor","bet"],s:"With a large sample, you fit a model with and without one parameter. You take twice the difference between the two log-likelihoods.",x:"this statistic, if the parameter is truly zero",w:"The likelihood ratio statistic is approximately Chi-square in large samples. Its degrees of freedom are the number of restrictions, here 1."},
+
+{a:"t",d:["nor","chi","F","exp"],s:"You have 12 values from a Normal population and don't know its standard deviation. You take the sample mean minus the true mean, and divide by the sample standard deviation over \u221a12.",x:"the resulting ratio",w:"Using the sample's standard deviation in place of the true one adds uncertainty. With only 12 values that gives a t with 11 degrees of freedom, which has heavier tails than a Normal."},
+{a:"t",d:["nor","F","chi","bet"],s:"You run a linear regression with 20 observations and Normal errors with unknown variance. You divide one estimated slope by its standard error.",x:"this ratio, if the true slope is zero",w:"One coefficient divided by its estimated standard error is a t statistic. The Normal would need a known error variance or a very large sample."},
+{a:"t",d:["F","chi","nor","log"],s:"You take a standard Normal and divide it by the square root of an independent Chi-square over its degrees of freedom.",x:"the resulting ratio",w:"This is the definition of the t distribution. The top can be negative, so X can be too, which rules out F, Chi-square and Lognormal."},
+{a:"t",d:["nor","uni","exp","log"],s:"Daily returns of a stock are symmetric around zero. But extreme days, both good and bad, happen far more often than a bell curve predicts.",x:"the return on one day",w:"The shape is like a bell but with heavier tails on both sides, and a t with few degrees of freedom looks like that. Lognormal can't be negative."},
+
+{a:"F",d:["chi","t","nor","gam"],s:"You compare average sales in three stores with an ANOVA, assuming Normal data with equal variances. You divide the variation between stores by the variation within stores, each over its degrees of freedom.",x:"this ratio, if the three averages are equal",w:"It is a ratio of two independent variance estimates, and that ratio follows an F. A Chi-square describes just one of the two parts."},
+{a:"F",d:["t","chi","nor","bet"],s:"A regression has 4 predictors, 30 observations and Normal errors. You test if all 4 slopes are zero at the same time, comparing explained variance with unexplained variance.",x:"the test statistic, if all the slopes are zero",w:"Testing several slopes together with a ratio of variances gives an F. A t is for one slope at a time."},
+{a:"F",d:["chi","t","nor","log"],s:"Two machines fill bags, and the weights are Normal with the same true variance. You take a sample from each and divide one sample variance by the other.",x:"the ratio of the two sample variances",w:"Each sample variance is a scaled Chi-square, and the ratio of two independent ones follows an F."},
+
+{a:"mult",d:["bin","hyp","poi","dun"],s:"Each of 100 shoppers picks brand A, B or C, independently, with chances 50%, 30% and 20%.",x:"the three counts together: how many picked A, B and C",w:"It is like a Binomial but with more than two outcomes per try. You look at all the counts at once, and they must add up to 100."},
+{a:"mult",d:["dun","bin","hyp","poi"],s:"You roll a die 60 times and fill in a table with how many times each face came up.",x:"the six counts in the table, together",w:"There are 60 tries with six possible outcomes each, and X is the full list of counts. Counting only the sixes would be Binomial."},
+{a:"mult",d:["bin","poi","ber","nb"],s:"You ask 500 people from a huge country which of 4 parties they support.",x:"the four totals together, one per party",w:"The number of people is fixed, each gives one of 4 answers, and you record all the totals. With only two parties it would reduce to a Binomial."},
+
+{a:"par",d:["nor","log","exp","uni"],s:"You study fortunes above $1 million. A tiny group owns most of the money. When you plot the share of people above each level on log-log axes, you get a straight line.",x:"the fortune of one person in this group",w:"There is a minimum value and a straight line on log-log axes, which is the sign of a power law. That is a Pareto. A Lognormal tail bends down on that plot."},
+{a:"par",d:["exp","log","wei","nor"],s:"An insurer looks only at losses above $10,000. Each time you double the size, the chance of a loss that big is divided by 4, no matter how large it already is.",x:"the size of one of these losses",w:"The same division at every doubling is a power law that starts at a minimum, so it is a Pareto. In an Exponential, each doubling would cut the chance more and more."},
+
+{a:"poi",d:["exp","gam","geo","dun"],s:"A bakery mixes a huge batch of dough so well that the chocolate chips are spread at random. It works out to 6 chips per cookie on average.",x:"the number of chips in one cookie",w:"You count things scattered at random in a fixed amount of space, and you know the average. Exponential and Gamma measure, they don't count."},
+{a:"bin",d:["hyp","nb","geo","poi"],s:"A bag has 4 red balls and 6 blue ones. You draw a ball, note its color, put it back and shake the bag. You do this 5 times.",x:"the number of red balls you see",w:"Putting the ball back keeps the chance of red at 40% every time, so it is a Binomial. Without putting it back it would be Hypergeometric."},
+{a:"geo",d:["exp","nb","bin","wei"],s:"A subscription is renewed or canceled once a month. A customer cancels with a 3% chance each month, no matter how long they have been subscribed.",x:"the number of the month in which they cancel",w:"Time moves in separate steps, one decision per month, so you count months until the first cancellation. Exponential would need canceling to be possible at any instant."},
+{a:"exp",d:["uni","gam","wei","geo"],s:"Taxis pass at random at a constant average rate. You have already waited 20 minutes, and that tells you nothing about how much longer it will take.",x:"the additional minutes you will wait",w:"The past wait doesn't matter, which is the \"no memory\" property. Geometric has it too, but it counts tries and X here is a continuous time."},
+{a:"ber",d:["nor","bet","bin","poi"],s:"In a logistic regression you predict, for one customer with a known age and income, if they will leave the company.",x:"the outcome for that one customer: 1 if they leave, 0 if they stay",w:"The outcome is one yes or no, so it is a Bernoulli whose chance depends on age and income. The chance is a number between 0 and 1, but X itself is only 0 or 1."}
+];
+/* THE DISTRIBUTIONS
+   n name, k kind, v values X can take, u when to use it, m notation read in words,
+   b = bar heights for a discrete one, f = [curve, from, to] for a continuous one. */
+const DISTS = {
+ber:{n:"Bernoulli",k:"count",v:"0 or 1",u:"one single try that ends in yes or no",m:"Bernoulli(p), where p is the chance of a yes",b:[.45,1]},
+bin:{n:"Binomial",k:"count",v:"0, 1, 2, ... up to n",u:"counting successes when the number of tries is fixed and the chance never changes",m:"Binomial(n, p), where n is the number of tries and p is the chance of success in each",b:[.02,.1,.3,.62,.95,1,.75,.4,.15,.04]},
+geo:{n:"Geometric",k:"count",v:"1, 2, 3, ... no maximum",u:"counting tries until the first success",m:"Geometric(p), where p is the chance of success in each try",b:[1,.7,.49,.34,.24,.17,.12,.08,.06,.04]},
+nb:{n:"Negative Binomial",k:"count",v:"whole numbers, no maximum",u:"counting tries until success number r, or counts whose variance is larger than the mean",m:"NegBinomial(r, p), where r is how many successes you need and p is the chance of each",b:[.25,.6,.88,1,.98,.86,.7,.54,.4,.28,.19,.13,.08]},
+hyp:{n:"Hypergeometric",k:"count",v:"0, 1, 2, ... up to the sample size",u:"counting successes when you draw without putting back from a small group",m:"Hypergeometric(N, K, n), where N is the group size, K is how many successes it has and n is how many you draw",b:[.3,.95,1,.4,.07]},
+poi:{n:"Poisson",k:"count",v:"0, 1, 2, ... no maximum",u:"counting random events in a fixed window of time or space, when you know the average",m:"Poisson(\u03bb), where \u03bb (lambda) is the average number of events in the window",b:[.22,.67,1,1,.75,.45,.22,.1,.04]},
+dun:{n:"Discrete Uniform",k:"count",v:"a list of separate values",u:"one pick from a list where every value is equally likely",m:"DiscreteUniform(a, b), where a and b are the first and last values",b:[.7,.7,.7,.7,.7,.7]},
+mult:{n:"Multinomial",k:"count",v:"several counts that add up to n",u:"counting every category at once when each try has more than two outcomes",m:"Multinomial(n, p\u2081, ..., p\u2096), where n is the number of tries and each p is the chance of one category",b:[1,.6,.4]},
+uni:{n:"Uniform",k:"measure",v:"any number from a to b",u:"a measurement between two limits where no value is favored",m:"Uniform(a, b), where a is the minimum and b is the maximum",f:[x=>x>0&&x<1?.75:0,-.15,1.15]},
+nor:{n:"Normal",k:"measure",v:"any number",u:"a measurement that piles up around the average, or the sum or average of many small independent effects",m:"Normal(\u03bc, \u03c3\u00b2), where \u03bc (mu) is the center and \u03c3\u00b2 (sigma squared) is the variance",f:[x=>Math.exp(-x*x/2),-3.3,3.3]},
+exp:{n:"Exponential",k:"measure",v:"any number from 0 up",u:"the wait until the next random event, when the rate is constant",m:"Exponential(\u03bb), where \u03bb (lambda) is the average number of events per unit of time",f:[x=>x<0?0:Math.exp(-x),-.15,5]},
+gam:{n:"Gamma",k:"measure",v:"any number above 0",u:"the wait until event number k, or a sum of k Exponential waits",m:"Gamma(k, \u03bb), where k is how many events you wait for and \u03bb (lambda) is the rate",f:[x=>x<=0?0:x*x*Math.exp(-x),0,10]},
+bet:{n:"Beta",k:"measure",v:"any number from 0 to 1",u:"an unknown probability, a share or a proportion",m:"Beta(\u03b1, \u03b2), where \u03b1 (alpha) pulls it toward 1 and \u03b2 (beta) pulls it toward 0",f:[x=>x<=0||x>=1?0:x*(1-x)**3,0,1]},
+log:{n:"Lognormal",k:"measure",v:"any number above 0",u:"many effects that multiply, or anything whose logarithm is Normal",m:"Lognormal(\u03bc, \u03c3\u00b2), where \u03bc and \u03c3\u00b2 are the mean and variance of the log of X",f:[x=>x<=0?0:Math.exp(-(Math.log(x)**2)/.9)/x,0,5]},
+wei:{n:"Weibull",k:"measure",v:"any number from 0 up",u:"time until failure when the risk rises or falls with age, or the weakest of many parts",m:"Weibull(k, \u03bb), where k says if the risk grows (above 1) or shrinks (below 1) and \u03bb sets the scale",f:[x=>x<=0?0:x**1.6*Math.exp(-(x**2.6)),0,2.3]},
+chi:{n:"Chi-square",k:"measure",v:"any number from 0 up",u:"a sum of squared standard Normals: one variance, goodness of fit, likelihood ratio",m:"\u03c7\u00b2(k), read \"chi-square with k degrees of freedom\", where k is how many squares you add",f:[x=>x<=0?0:x**.5*Math.exp(-x/2),0,10]},
+t:{n:"Student's t",k:"measure",v:"any number",u:"one mean or one slope when the standard deviation is estimated from a small sample, or a bell with heavy tails",m:"t(k), where k is the degrees of freedom; the larger it is, the closer to a Normal",f:[x=>(1+x*x/2)**-1.5,-6,6]},
+F:{n:"F",k:"measure",v:"any number from 0 up",u:"the ratio of two variances: ANOVA, or testing several slopes together",m:"F(k\u2081, k\u2082), where k\u2081 and k\u2082 are the degrees of freedom of the top and the bottom",f:[x=>x<=0?0:x*(1+x*.4)**-7,0,5]},
+par:{n:"Pareto",k:"measure",v:"any number above a minimum",u:"sizes above a minimum where a few huge values hold most of the total",m:"Pareto(x\u2098, \u03b1), where x\u2098 is the minimum and \u03b1 (alpha) says how fast the tail falls",f:[x=>x<1?0:x**-2.5,.8,6]}
+};
+
+/* THE GAME */
+const PER_GAME = 10;
+const LEVELS = {easy:{name:"Easy",pool:EASY}, hard:{name:"Hard",pool:HARD}};
+const $ = id => document.getElementById(id);
+const low = s => s[0].toLowerCase() + s.slice(1);
+
+// Best scores and already-seen questions live in this browser only. The game still works if storage is blocked.
+const load = (k, or) => { try { return JSON.parse(localStorage.getItem("whichdist-" + k)) ?? or } catch { return or } };
+const save = (k, v) => { try { localStorage.setItem("whichdist-" + k, JSON.stringify(v)) } catch {} };
+
+const shuffle = list => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  return a;
+};
+
+// Small picture of each distribution's shape
+const shape = key => {
+  const d = DISTS[key], W = 76, H = 36;
+  let body;
+  if (d.b) {
+    const step = Math.min(14, W / d.b.length), x0 = (W - step * d.b.length) / 2;
+    body = d.b.map((h, i) => `<rect x="${(x0 + i * step + 1).toFixed(1)}" y="${(H - h * 32).toFixed(1)}" width="${(step - 2).toFixed(1)}" height="${(h * 32).toFixed(1)}"/>`).join("");
+  } else {
+    const [f, a, b] = d.f, ys = Array.from({length: 77}, (_, i) => f(a + (b - a) * i / 76)), top = key === "uni" ? 1 : Math.max(...ys);
+    body = `<path d="M0 ${H}` + ys.map((y, i) => `L${i} ${(H - y / top * 32).toFixed(1)}`).join("") + `L${W} ${H}Z"/>`;
+  }
+  return `<svg class="shape" viewBox="0 0 ${W} ${H}" aria-hidden="true">${body}</svg>`;
+};
+
+// Pick 10 questions: unseen ones first, and at most 2 per distribution so each game is varied
+const draw = level => {
+  const pool = LEVELS[level].pool, seen = new Set(load("seen-" + level, []));
+  const order = [...shuffle(pool.filter(q => !seen.has(pool.indexOf(q)))), ...shuffle(pool.filter(q => seen.has(pool.indexOf(q))))];
+  const used = {}, picked = [];
+  for (const q of order) {
+    if (picked.length === PER_GAME) break;
+    if ((used[q.a] || 0) < 2) { used[q.a] = (used[q.a] || 0) + 1; picked.push(q) }
+  }
+  picked.forEach(q => seen.add(pool.indexOf(q)));
+  // Once the whole pool has been seen, start over
+  save("seen-" + level, seen.size === pool.length ? [] : [...seen]);
+  return shuffle(picked).map(q => ({q, options: shuffle([q.a, ...q.d]), pick: null}));
+};
+
+let level = "easy", game = [], at = 0, guideFrom = "start";
+
+const show = id => {
+  for (const s of ["start", "play", "end", "guide"]) $(s).hidden = s !== id;
+  scrollTo(0, 0);
+  $(id).querySelector("h1").focus({preventScroll: true});
+  if (id === "start") {
+    for (const l in LEVELS) { const b = load("best-" + l, null); $("best-" + l).textContent = b === null ? "" : `Best ${b}/${PER_GAME}` }
+  }
+  board(id === "start");
+};
+
+const begin = l => { level = l; game = draw(l); at = 0; question() };
+
+const question = () => {
+  const {q, options, pick} = game[at];
+  $("count").textContent = `Question ${at + 1} of ${PER_GAME}, ${level} level`;
+  $("pegs").innerHTML = game.map((_, i) => `<span class="${i < at ? "done" : i === at ? "now" : ""}"></span>`).join("");
+  $("story").textContent = q.s;
+  $("x").innerHTML = `<b>X</b> = ${q.x}`;
+  $("opts").innerHTML = options.map((k, i) => `<label class="opt"><input type="radio" name="o" value="${k}" ${k === pick ? "checked" : ""}><kbd>${i + 1}</kbd><div><b>${DISTS[k].n}</b>${level === "easy" ? `<small>${DISTS[k].v}</small>` : ""}</div>${level === "easy" ? shape(k) : ""}</label>`).join("");
+  $("back").style.visibility = at ? "visible" : "hidden";
+  $("next").textContent = at === PER_GAME - 1 ? "See my result" : "Next";
+  $("next").disabled = !pick;
+  show("play");
+};
+
+const next = () => {
+  if (!game[at].pick) return;
+  if (++at < PER_GAME) question(); else finish();
+};
+
+const finish = () => {
+  const right = game.filter(g => g.pick === g.q.a).length, best = load("best-" + level, null);
+  if (best === null || right > best) save("best-" + level, right);
+  $("num").innerHTML = `${right}<small>/${PER_GAME}</small>`;
+  $("verdict").textContent = right === 10 ? "Perfect game" : right >= 8 ? "You know these well" : right >= 5 ? "You're getting there" : "Good place to start learning";
+  const missed = game.filter(g => g.pick !== g.q.a);
+  const pairs = [...new Set(missed.map(g => `${DISTS[g.q.a].n} (you chose ${DISTS[g.pick].n})`))];
+  $("mix").textContent = pairs.length ? "To review: " + pairs.join(", ") + "." : level === "easy" ? "You got every question right. Try the hard level next." : "You got every question right on the hard level.";
+  $("again").textContent = `Play ${level} again`;
+  $("other").textContent = level === "easy" ? "Try hard" : "Try easy";
+  $("res").innerHTML = game.map((g, i) => {
+    const ok = g.pick === g.q.a, A = DISTS[g.q.a], P = DISTS[g.pick];
+    return `<li><p class="tag ${ok ? "good" : "bad"}">${i + 1}. ${ok ? "\u2713 Correct" : "\u2717 Wrong"}</p>
+      <p class="story">${g.q.s}</p><p class="x"><b>X</b> = ${g.q.x}</p>
+      <div class="ans ${ok ? "one" : ""}">
+      ${ok ? "" : `<div><h3><div><span>Your answer</span><b class="bad">${P.n}</b></div>${shape(g.pick)}</h3><p>You would use it for ${low(P.u)}. X can be ${P.v}.</p></div>`}
+      <div><h3><div><span>${ok ? "Your answer, and the correct one" : "Correct answer"}</span><b class="good">${A.n}</b></div>${shape(g.q.a)}</h3><p>${g.q.w}</p><p class="soft">In notation: X ~ ${A.m}.</p></div>
+      </div></li>`;
+  }).join("");
+  show("end");
+};
+
+for (const kind of ["count", "measure"])
+  $("g-" + kind).innerHTML = Object.keys(DISTS).filter(k => DISTS[k].k === kind).map(k => {
+    const d = DISTS[k];
+    return `<div><h3>${d.n}${shape(k)}</h3><p>Use it for ${d.u}.</p><p class="soft">X can be ${d.v}.</p><p class="soft">X ~ ${d.m}.</p></div>`;
+  }).join("");
+
+$("go-easy").onclick = () => begin("easy");
+$("go-hard").onclick = () => begin("hard");
+$("again").onclick = () => begin(level);
+$("other").onclick = () => begin(level === "easy" ? "hard" : "easy");
+$("quit").onclick = () => show("start");
+$("back").onclick = () => { if (at) { at--; question() } };
+$("next").onclick = next;
+$("to-guide").onclick = () => { guideFrom = "start"; show("guide") };
+$("end-guide").onclick = () => { guideFrom = "end"; show("guide") };
+$("guide-back").onclick = () => show(guideFrom);
+$("opts").onchange = e => { game[at].pick = e.target.value; $("next").disabled = false };
+document.addEventListener("keydown", e => {
+  if ($("play").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const r = document.querySelectorAll("#opts input")[+e.key - 1];
+  if (/^[1-9]$/.test(e.key) && r) { r.checked = true; r.focus(); game[at].pick = r.value; $("next").disabled = false }
+  else if (e.key === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); next() }
+});
+
+/* THE FALLING-BALLS BOARD on the first screen (a Galton board) */
+const ROWS = 10, cv = $("galton"), cx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let bins = Array(ROWS + 1).fill(0), balls = [], raf = 0, last = 0, wait = 0;
+const path = () => { let c = 0; return [0, ...Array.from({length: ROWS}, () => c += Math.random() < .5 ? 0 : 1)] };
+for (let i = 0; i < (still ? 110 : 45); i++) bins[path()[ROWS]]++;
+
+const paint = () => {
+  const w = cv.clientWidth, h = cv.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+  if (!w) return;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r) }
+  cx.setTransform(r, 0, 0, r, 0, 0); cx.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement), ball = css.getPropertyValue("--ball"), peg = css.getPropertyValue("--peg");
+  const gap = Math.min(w / (ROWS + 1.6), h / 15), top = h * .07, dy = (h * .5) / ROWS, R = gap * .27, floor = h - 14;
+  const X = (row, c) => w / 2 + (c - row / 2) * gap, Y = row => top + row * dy;
+  const pile = floor - Y(ROWS) - gap, tall = Math.max(...bins, 1), step = Math.min(R * 2, pile / tall);
+  cx.fillStyle = peg;
+  for (let i = 0; i < ROWS; i++) for (let c = 0; c <= i; c++) { cx.beginPath(); cx.arc(X(i, c), Y(i) + R, Math.max(2.5, gap * .09), 0, 7); cx.fill() }
+  for (let c = 0; c <= ROWS + 1; c++) cx.fillRect(X(ROWS, c - .5) - 1.5, floor - pile, 3, pile + 14);
+  cx.fillStyle = ball;
+  const dot = (x, y) => { cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill() };
+  bins.forEach((n, c) => { for (let i = 0; i < n; i++) dot(X(ROWS, c), floor - R - i * step) });
+  for (const b of balls) {
+    const i = Math.floor(b.t), f = b.t - i;
+    if (i < ROWS) dot(X(i, b.p[i]) + (X(i + 1, b.p[i + 1]) - X(i, b.p[i])) * f, Y(i) + dy * f * f - R - Math.sin(f * Math.PI) * dy * .25);
+    else dot(X(ROWS, b.p[ROWS]), Y(ROWS) - R + (floor - bins[b.p[ROWS]] * step - Y(ROWS)) * Math.min(1, f * f));
+  }
+};
+const tick = now => {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; wait -= dt;
+  const total = bins.reduce((a, b) => a + b, 0);
+  if (wait <= 0 && total + balls.length < 160) { balls.push({p: path(), t: 0}); wait = .45 }
+  for (const b of balls) b.t += dt * 4.5;
+  balls = balls.filter(b => { if (b.t < ROWS + 1) return true; bins[b.p[ROWS]]++; return false });
+  paint();
+  raf = total >= 160 && !balls.length ? 0 : requestAnimationFrame(tick);
+};
+const board = on => { cancelAnimationFrame(raf); raf = 0; if (on) { if (still) paint(); else raf = requestAnimationFrame(tick) } };
+const boardSize = new ResizeObserver(() => { if (!raf) paint() });
+boardSize.observe(cv);
+
+show("start");
+}
+</script>
+</body>
+</html>
